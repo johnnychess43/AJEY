@@ -73,7 +73,7 @@ export default function AuthPage() {
     if (!supabase) { setError("Authentication is not connected yet."); return; }
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` }
+      options: { redirectTo: `${window.location.origin}/auth` }
     });
     if (oauthError) setError(oauthError.message);
   }
