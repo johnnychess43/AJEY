@@ -1,43 +1,52 @@
 "use client";
+
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookOpen, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Mail, Lock, UserRound, Sparkles, Github } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 
 export default function AuthPage() {
   const router = useRouter();
-  const [mode,setMode] = useState<"login"|"signup">("signup");
-  const [name,setName] = useState("");
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
-  const [showPassword,setShowPassword] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [notice,setNotice] = useState("");
-  const [error,setError] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
-  async function submit(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError(""); setNotice("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true); setError(""); setNotice("");
     const supabase = createClient();
-    if (!supabase) { setError("AJEY authentication is not connected yet. The Supabase project and environment keys must be configured first."); setBusy(false); return; }
+    if (!supabase) {
+      setError("AJEY authentication is not connected yet. Please check the Supabase environment settings.");
+      setBusy(false); return;
+    }
     try {
       if (mode === "signup") {
-        const {data,error:authError} = await supabase.auth.signUp({
-          email,password,options:{data:{display_name:name.trim() || "AJEY learner"}}
+        const { data, error: authError } = await supabase.auth.signUp({
+          email, password, options: { data: { display_name: name.trim() || "AJEY learner" } }
         });
         if (authError) throw authError;
         if (data.user && data.session) {
-          await supabase.from("profiles").upsert({id:data.user.id,display_name:name.trim() || "AJEY learner"});
+          await supabase.from("profiles").upsert({ id: data.user.id, display_name: name.trim() || "AJEY learner" });
           router.push("/"); router.refresh();
         } else {
-          setNotice("Account created. Check your email to confirm your address, then sign in.");
+          setNotice("Your account is ready. Check your email to confirm your address, then sign in.");
           setMode("login");
         }
       } else {
-        const {data,error:authError} = await supabase.auth.signInWithPassword({email,password});
+        const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
         if (data.user) {
-          await supabase.from("profiles").upsert({id:data.user.id,display_name:data.user.user_metadata.display_name || "AJEY learner"});
+          await supabase.from("profiles").upsert({
+            id: data.user.id,
+            display_name: data.user.user_metadata.display_name || "AJEY learner"
+          });
         }
         router.push("/"); router.refresh();
       }
@@ -46,29 +55,87 @@ export default function AuthPage() {
     } finally { setBusy(false); }
   }
 
-  return <main className="auth-shell min-h-screen lg:grid lg:grid-cols-2">
-    <section className="relative hidden overflow-hidden bg-[#211d48] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-      <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#7657dd]/30 blur-3xl"/>
-      <div className="relative flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-xl font-black text-[#211d48]">A</div><span className="text-2xl font-black">AJEY</span></div>
-      <div className="relative max-w-lg"><div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs text-white/80"><Sparkles size={14}/> Your personal growth companion</div><h1 className="text-5xl font-black leading-tight">Make space for what matters.</h1><p className="mt-5 max-w-md text-sm leading-7 text-white/65">Learn with curiosity. Plan with purpose. Remember what matters. Grow at your own pace.</p><div className="mt-10 grid grid-cols-2 gap-3">{["Personalized learning","Thoughtful planning","Helpful reminders","Meaningful progress"].map(x=><div key={x} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-xs font-semibold">{x}</div>)}</div></div>
-      <div className="relative text-xs text-white/45">AJEY · Learn. Plan. Remember. Grow.</div>
-    </section>
-    <section className="flex min-h-screen items-center justify-center px-5 py-12">
-      <div className="w-full max-w-md">
-        <Link href="/" className="mb-12 inline-flex items-center gap-2 text-xs font-bold text-[#85829a]"><ArrowLeft size={15}/> Back to AJEY</Link>
-        <div className="mb-8 lg:hidden"><img src="/ajey-logo.jpg" alt="AJEY — Since 2026" className="mb-4 h-[116px] w-[148px] rounded-2xl object-contain" /></div>
-        <div className="mb-7"><div className="mb-2 text-[10px] font-extrabold tracking-[.2em] text-[#8b75dc]">WELCOME TO YOUR NEXT CHAPTER</div><h2 className="text-3xl font-black">{mode==="signup"?"Create your account":"Welcome back"}</h2><p className="mt-2 text-sm text-[#9290a7]">{mode==="signup"?"Start building a life of learning and purpose.":"Sign in to continue learning and growing."}</p></div>
-        <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#efedf5] p-1"><button onClick={()=>setMode("signup")} className={`rounded-lg py-2.5 text-xs font-bold ${mode==="signup"?"bg-white text-[#6d53cf] shadow-sm":"text-[#85829a]"}`}>Create account</button><button onClick={()=>setMode("login")} className={`rounded-lg py-2.5 text-xs font-bold ${mode==="login"?"bg-white text-[#6d53cf] shadow-sm":"text-[#85829a]"}`}>Sign in</button></div>
-        <form onSubmit={submit} className="space-y-4">
-          {mode==="signup"&&<label className="block text-xs font-bold text-[#55536f]">Your name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="How should AJEY address you?" className="mt-2 w-full rounded-xl border border-[#e9e6f0] bg-white px-4 py-3.5 text-sm outline-none focus:border-[#9c8be4]"/></label>}
-          <label className="block text-xs font-bold text-[#55536f]">Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="mt-2 w-full rounded-xl border border-[#e9e6f0] bg-white px-4 py-3.5 text-sm outline-none focus:border-[#9c8be4]"/></label>
-          <label className="block text-xs font-bold text-[#55536f]">Password<div className="mt-2 flex rounded-xl border border-[#e9e6f0] bg-white focus-within:border-[#9c8be4]"><input required minLength={8} type={showPassword?"text":"password"} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" className="min-w-0 flex-1 rounded-xl px-4 py-3.5 text-sm outline-none"/><button type="button" onClick={()=>setShowPassword(!showPassword)} className="px-4 text-[#9290a7]">{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
-          {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
-          {notice&&<p role="status" className="rounded-xl bg-green-50 p-3 text-xs text-green-700">{notice}</p>}
-          <button disabled={busy} className="w-full rounded-xl bg-[#7358d6] py-4 text-sm font-extrabold text-white shadow-lg shadow-violet-200 disabled:opacity-60">{busy?"Please wait…":mode==="signup"?"Create my AJEY account":"Sign in to AJEY"}</button>
-        </form>
-        <div className="mt-7 flex items-center justify-center gap-2 text-[10px] text-[#aaa8b7]"><BookOpen size={13}/> Your goals. Your pace. Your progress.</div>
+  async function resetPassword() {
+    setError(""); setNotice("");
+    const supabase = createClient();
+    if (!supabase) { setError("Authentication is not connected yet."); return; }
+    if (!email.trim()) { setError("Enter your email address first, then choose Forgot password."); return; }
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth`
+    });
+    if (resetError) setError(resetError.message);
+    else setNotice("Password reset link sent. Check your email.");
+  }
+
+  async function socialSignIn(provider: "google" | "github") {
+    setError(""); setNotice("");
+    const supabase = createClient();
+    if (!supabase) { setError("Authentication is not connected yet."); return; }
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback` }
+    });
+    if (oauthError) setError(oauthError.message);
+  }
+
+  return (
+    <main className="ajey-auth min-h-screen">
+      <div className="auth-topbar">
+        <Link href="/" className="auth-back"><ArrowLeft size={15}/> Back to AJEY</Link>
+        <div className="auth-brand"><span className="auth-brand-mark">A</span><span>AJEY</span><small>LEARN · PLAN · GROW</small></div>
       </div>
-    </section>
-  </main>;
+
+      <div className="auth-stage">
+        <section className="lamp-scene" aria-label="A glowing desk lamp illuminating the AJEY sign-in screen">
+          <div className="lamp-aura"/>
+          <div className="lamp-light-cone"/>
+          <div className="lamp">
+            <div className="lamp-shade"><span/></div>
+            <div className="lamp-upper-arm"/>
+            <div className="lamp-joint"/>
+            <div className="lamp-lower-arm"/>
+            <div className="lamp-foot-joint"/>
+            <div className="lamp-base"/>
+            <div className="lamp-cord"/>
+          </div>
+          <div className="lamp-floor-glow"/>
+          <div className="lamp-caption"><span className="lamp-caption-dot"/> YOUR SPACE TO THINK BIGGER</div>
+          <div className="lamp-side-note">A little focus can change everything.</div>
+        </section>
+
+        <section className="auth-card-wrap">
+          <div className="auth-card">
+            <div className="auth-card-kicker"><Sparkles size={12}/> YOUR SPACE</div>
+            <div className="auth-card-heading">
+              <h1>{mode === "login" ? "Welcome" : "Sign Up"}</h1>
+              <p>{mode === "login" ? "Log in to continue your journey." : "Create an account and get started."}</p>
+            </div>
+            <div className="auth-tabs">
+              <button type="button" onClick={() => { setMode("login"); setError(""); setNotice(""); }} className={mode === "login" ? "active" : ""}>Login</button>
+              <button type="button" onClick={() => { setMode("signup"); setError(""); setNotice(""); }} className={mode === "signup" ? "active" : ""}>Sign Up</button>
+            </div>
+
+            <form onSubmit={submit} className="auth-form">
+              {mode === "signup" && <label className="auth-field"><span>Name</span><div className="auth-input"><UserRound size={15}/><input required value={name} onChange={e => setName(e.target.value)} placeholder="Your name" autoComplete="name"/></div></label>}
+              <label className="auth-field"><span>Email</span><div className="auth-input"><Mail size={15}/><input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email"/></div></label>
+              <label className="auth-field"><span>Password</span><div className="auth-input"><Lock size={15}/><input required minLength={8} type={showPassword ? "text" : "password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "signup" ? "Create a password" : "Enter password"}/><button type="button" className="auth-eye" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={15}/> : <Eye size={15}/>}</button></div></label>
+
+              {mode === "login" && <div className="auth-options"><label className="auth-remember"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/> <span>Remember me</span></label><button type="button" className="auth-forgot" onClick={resetPassword}>Forgot password?</button></div>}
+              {error && <p role="alert" className="auth-error">{error}</p>}
+              {notice && <p role="status" className="auth-notice">{notice}</p>}
+              <button disabled={busy} className="auth-submit">{busy ? "Please wait…" : mode === "login" ? "Log In" : "Create Account"}</button>
+            </form>
+
+            <div className="auth-divider"><span/> <small>OR CONTINUE WITH</small> <span/></div>
+            <div className="auth-socials">
+              <button type="button" onClick={() => socialSignIn("google")}><span className="google-g">G</span> Google</button>
+              <button type="button" onClick={() => socialSignIn("github")}><Github size={15}/> GitHub</button>
+            </div>
+            <p className="auth-terms">By continuing, you agree to use AJEY responsibly.</p>
+          </div>
+          <div className="auth-footer">AJEY <span>·</span> Learn. Plan. Remember. Grow.</div>
+        </section>
+      </div>
+    </main>
+  );
 }
