@@ -37,8 +37,9 @@ export async function GET() {
     if (!refreshResponse.ok || typeof refreshed.access_token !== "string" || !refreshed.access_token) {
       return NextResponse.json({ connected: false, error: "Spotify session expired. Please reconnect." }, { status: 401 });
     }
-    accessToken = refreshed.access_token;
-    cookieStore.set("spotify_access_token", accessToken, {
+    const refreshedAccessToken: string = refreshed.access_token;
+    accessToken = refreshedAccessToken;
+    cookieStore.set("spotify_access_token", refreshedAccessToken, {
       httpOnly: true, secure: process.env.NODE_ENV === "production",
       sameSite: "lax", path: "/", maxAge: Math.max(60, Number(refreshed.expires_in || 3600)),
     });
@@ -49,7 +50,7 @@ export async function GET() {
       });
     }
     profileResponse = await fetch("https://api.spotify.com/v1/me", {
-      headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store",
+      headers: { Authorization: `Bearer ${refreshedAccessToken}` }, cache: "no-store",
     });
   }
 
