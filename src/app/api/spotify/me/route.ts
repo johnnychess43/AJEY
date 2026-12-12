@@ -34,7 +34,7 @@ export async function GET() {
       cache: "no-store",
     });
     const refreshed = await refreshResponse.json();
-    if (!refreshResponse.ok || !refreshed.access_token) {
+    if (!refreshResponse.ok || typeof refreshed.access_token !== "string" || !refreshed.access_token) {
       return NextResponse.json({ connected: false, error: "Spotify session expired. Please reconnect." }, { status: 401 });
     }
     accessToken = refreshed.access_token;
