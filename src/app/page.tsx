@@ -5,7 +5,8 @@ import NotesPodcastPanel from "@/components/notes-podcast-panel";
 import AccountPanel from "@/components/account-panel";
 import AccountMenu from "@/components/account-menu";
 import OnboardingGate from "@/components/onboarding-gate";
-import { Activity, Award, Bell, BookOpen, Bot, CalendarDays, Check, CheckCircle2, CircleHelp, Clock3, FileAudio, Flame, GraduationCap, Heart, LayoutDashboard, Menu, MessageCircle, Plus, Send, Settings, Sparkles, Target, Trophy, UserRound, X, Zap } from "lucide-react";
+import SpotifyPanel from "@/components/spotify-panel";
+import { Activity, Award, Bell, BookOpen, Bot, CalendarDays, Check, CheckCircle2, CircleHelp, Clock3, FileAudio, Flame, GraduationCap, Heart, LayoutDashboard, Menu, MessageCircle, Music2, Plus, Send, Settings, Sparkles, Target, Trophy, UserRound, X, Zap } from "lucide-react";
 
 type Task = { id: number; title: string; time: string; done: boolean; tag: string };
 type Chat = { role: "user" | "assistant"; content: string };
@@ -19,7 +20,7 @@ const initialTasks: Task[] = [
 const nav = [
  {label:"Overview",icon:LayoutDashboard},{label:"AI Assistant",icon:Bot},{label:"My Learning",icon:BookOpen},
  {label:"My Planner",icon:CalendarDays},{label:"Reminders",icon:Bell},{label:"My Goals",icon:Target},
- {label:"Progress",icon:Activity},{label:"Notes Podcast",icon:FileAudio},{label:"Profile",icon:UserRound},{label:"Certificates",icon:Award},{label:"Settings",icon:Settings}
+ {label:"Progress",icon:Activity},{label:"Notes Podcast",icon:FileAudio},{label:"Study Music",icon:Music2},{label:"Profile",icon:UserRound},{label:"Certificates",icon:Award},{label:"Settings",icon:Settings}
 ];
 const courses = [
  {name:"Foundations of Data Science",topic:"DATA & ANALYTICS",progress:68,color:"#6c8de8",icon:"📊"},
@@ -65,6 +66,7 @@ export default function Home() {
     {active==="Profile"&&<AccountPanel mode="profile"/>}
     {active==="Certificates"&&<CertificatesPanel/>}
     {active==="Settings"&&<AccountPanel mode="settings"/>}
+    {active==="Study Music"&&<SpotifyPanel/>}
     <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#eeedf5] pt-5 text-[10px] text-[#aaa8b7]"><span>© 2026 AJEY · Learn. Plan. Remember. Grow.</span><span className="flex items-center gap-1">Made to help you flourish <Heart size={11}/></span></footer>
    </div>
   </main>
