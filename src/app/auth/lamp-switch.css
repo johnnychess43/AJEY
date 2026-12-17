@@ -1,0 +1,149 @@
+/* Downward-facing shade and interactive pull chain for the AJEY sign-in lamp. */
+.ajey-auth .lamp-light-cone {
+  left: 13%;
+  top: 20%;
+  width: 74%;
+  height: 74%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transform: none;
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255,222,132,.25), rgba(231,183,77,.095) 48%, rgba(230,183,79,.01));
+  animation: ajey-downward-glow 7s ease-in-out infinite alternate;
+}
+
+@keyframes ajey-downward-glow {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
+.ajey-auth .lamp-shade {
+  border: 0;
+  border-bottom: 4px solid #e6c76f;
+  border-radius: 0;
+  clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(32,35,30,.98), rgba(8,10,9,.99));
+  box-shadow: 0 4px 12px rgba(241,201,103,.18), inset 0 -6px 12px rgba(220,170,67,.14);
+}
+
+.ajey-auth .lamp-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(224,193,111,.72);
+  clip-path: inherit;
+  pointer-events: none;
+}
+
+.ajey-auth .lamp-shade::after {
+  left: 3px;
+  right: 3px;
+  bottom: -6px;
+  height: 8px;
+  opacity: .65;
+}
+
+.ajey-auth .lamp-shade span {
+  bottom: -2px;
+  width: 17px;
+  height: 9px;
+  background: #ffe6a1;
+  box-shadow: 0 9px 32px 15px rgba(238,187,77,.62);
+}
+
+.ajey-auth .lamp-pull-switch {
+  position: absolute;
+  z-index: 4;
+  top: 65px;
+  left: 215px;
+  width: 62px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  color: #e9cf82;
+  background: transparent;
+  cursor: grab;
+  appearance: none;
+  transform-origin: 8px 0;
+  transition: transform .16s ease;
+}
+
+.ajey-auth .lamp-pull-switch:hover { filter: brightness(1.2); }
+.ajey-auth .lamp-pull-switch:active { transform: translateY(4px); cursor: grabbing; }
+.ajey-auth .lamp-pull-switch:focus-visible .lamp-pull-knob {
+  outline: 2px solid #fff3c5;
+  outline-offset: 3px;
+}
+
+.ajey-auth .lamp-pull-string {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  width: 3px;
+  height: 54px;
+  background:
+    radial-gradient(circle, #ffebac 0 1.15px, transparent 1.4px)
+    center top / 5px 8px repeat-y;
+  filter: drop-shadow(0 0 4px rgba(243,204,111,.6));
+}
+
+.ajey-auth .lamp-pull-knob {
+  position: absolute;
+  top: 49px;
+  left: 2px;
+  width: 13px;
+  height: 16px;
+  border: 1px solid #ffdfa0;
+  border-radius: 48% 48% 54% 54%;
+  background: linear-gradient(115deg, #f7df9c, #b78832 72%);
+  box-shadow: 0 0 12px rgba(240,196,89,.45), inset 0 1px rgba(255,255,255,.6);
+}
+
+.ajey-auth .lamp-pull-label {
+  position: absolute;
+  top: 53px;
+  left: 18px;
+  color: rgba(255,228,163,.78);
+  font: 700 7px/1 Arial, sans-serif;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+
+.ajey-auth.lamp-is-off .lamp-aura,
+.ajey-auth.lamp-is-off .lamp-light-cone,
+.ajey-auth.lamp-is-off .lamp-floor-glow {
+  opacity: .025;
+  animation: none;
+}
+
+.ajey-auth.lamp-is-off .lamp-shade::after,
+.ajey-auth.lamp-is-off .lamp-shade span {
+  opacity: .18;
+  box-shadow: none;
+}
+
+.ajey-auth .lamp-pull-switch[aria-pressed="false"] .lamp-pull-string {
+  filter: grayscale(1);
+  opacity: .5;
+}
+
+.ajey-auth .lamp-pull-switch[aria-pressed="false"] .lamp-pull-knob {
+  border-color: #aaa28e;
+  background: linear-gradient(115deg, #918c7d, #48463d 72%);
+  box-shadow: none;
+}
+
+@media (max-width: 650px) {
+  .ajey-auth .lamp-pull-switch {
+    transform: scale(1.15);
+    transform-origin: top left;
+  }
+  .ajey-auth .lamp-pull-switch:active {
+    transform: scale(1.15) translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajey-auth .lamp-light-cone { animation: none; }
+}
