@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Mail, Lock, UserRound, Sparkles, Github } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import "./lamp-switch.css";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [lampOn, setLampOn] = useState(true);
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -79,18 +81,30 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="ajey-auth min-h-screen">
+    <main className={`ajey-auth min-h-screen${lampOn ? "" : " lamp-is-off"}`}>
       <div className="auth-topbar">
         <Link href="/" className="auth-back"><ArrowLeft size={15}/> Back to AJEY</Link>
         <div className="auth-brand"><span className="auth-brand-mark">A</span><span>AJEY</span><small>LEARN · PLAN · GROW</small></div>
       </div>
 
       <div className="auth-stage">
-        <section className="lamp-scene" aria-label="A glowing desk lamp illuminating the AJEY sign-in screen">
+        <section className="lamp-scene" aria-label={lampOn ? "Lit desk lamp. Pull the cord to switch it off." : "Unlit desk lamp. Pull the cord to switch it on."}>
           <div className="lamp-aura"/>
           <div className="lamp-light-cone"/>
           <div className="lamp">
             <div className="lamp-shade"><span/></div>
+            <button
+              type="button"
+              className="lamp-pull-switch"
+              onClick={() => setLampOn(current => !current)}
+              aria-pressed={lampOn}
+              aria-label={lampOn ? "Turn lamp off" : "Turn lamp on"}
+              title={lampOn ? "Pull to switch the light off" : "Pull to switch the light on"}
+            >
+              <span className="lamp-pull-string" aria-hidden="true"/>
+              <span className="lamp-pull-knob" aria-hidden="true"/>
+              <span className="lamp-pull-label" aria-hidden="true">PULL</span>
+            </button>
             <div className="lamp-upper-arm"/>
             <div className="lamp-joint"/>
             <div className="lamp-lower-arm"/>
